@@ -1,0 +1,31 @@
+# .NET
+bin/
+obj/
+*.user
+
+# Node
+node_modules/
+
+# Build output
+out/
+dist/
+
+# Local tooling
+.wrangler/
+.dev.vars
+.vs/
+.idea/
+.DS_Store
+.dotnet/
+
+# Tools downloaded by scripts/build-site.sh
+.wasi-sdk/
+
+# Build output loaded by the edge host
+site/worker/
+
+# Settings of one machine
+appsettings.Local.json
+
+# Packed packages
+packages/

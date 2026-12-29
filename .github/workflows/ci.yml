@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read # to restore SwiboStyle.Ssg from GitHub Packages
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      NUGET_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore SwiboStyle.Ssg.Extensions.slnx
+      - name: Check packages
+        run: |
+          dotnet list SwiboStyle.Ssg.Extensions.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          ! grep -q "has the following vulnerable packages" vulnerable.txt
+      - name: Check format
+        run: dotnet format SwiboStyle.Ssg.Extensions.slnx --verify-no-changes --no-restore
+      - name: Build
+        run: dotnet build SwiboStyle.Ssg.Extensions.slnx -c Release --no-restore
+      - name: Test
+        run: dotnet test SwiboStyle.Ssg.Extensions.slnx -c Release --no-build
+      - name: Pack
+        run: dotnet pack SwiboStyle.Ssg.Extensions.slnx -c Release --no-build --output packages
+      - name: Check what the package holds
+        run: bash scripts/check-package.sh packages
