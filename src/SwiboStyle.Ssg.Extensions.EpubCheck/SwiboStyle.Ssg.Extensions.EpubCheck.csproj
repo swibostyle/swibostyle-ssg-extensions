@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>SwiboStyle.Ssg.Extensions.EpubCheck</PackageId>
+    <Description>Runs EPUBCheck, the conformance checker stores use, on a book written with SwiboStyle.Ssg.Epub, inside the build and without a Java runtime. Holds EPUBCheck already converted with IKVM. Experimental and unsupported.</Description>
+    <PackageTags>static-site-generator;epub;ebook;epubcheck</PackageTags>
+    <IsAotCompatible>false</IsAotCompatible>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);PackConvertedAssemblies</TargetsForTfmSpecificBuildOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SwiboStyle.Ssg" />
+    <PackageReference Include="IKVM" />
+    <PackageReference Include="IKVM.Maven.Sdk" PrivateAssets="all" />
+    <MavenReference Include="org.w3c:epubcheck" Version="5.4.0" />
+  </ItemGroup>
+  <!-- EPUBCheck and what it needs are converted when this package is built, and go into the package as assemblies. -->
+  <Target Name="PackConvertedAssemblies" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ResolveIkvmReferences'" />
+    </ItemGroup>
+  </Target>
+  <!-- The file that tells a project which jar files to convert stays out, because the package holds them converted. -->
+  <Target Name="LeaveOutMavenProjectModel" AfterTargets="GetMavenProjectModelPackageFile">
+    <ItemGroup>
+      <TfmSpecificPackageFile Remove="$(IntermediateOutputPath)$(PackageId).pom" />
+    </ItemGroup>
+  </Target>
+</Project>
